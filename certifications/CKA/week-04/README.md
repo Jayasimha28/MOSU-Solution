@@ -1,9 +1,9 @@
 # Week 04 — Storage & RBAC
 
 **CKA Domain:** Storage (10%) / Cluster Architecture, Installation & Configuration (25%)
-**Week:** 04 · **Score so far:** 4/4 (100%)
-**Status:** In Progress — RBAC task pending
-**Date:** 2026-09-15
+**Week:** 04 · **Score so far:** 8/8 (100%)
+**Status:** ✅ Complete
+**Date:** 2026-09-22
 
 ---
 
@@ -12,7 +12,7 @@
 | Task | Topic | Score |
 |------|-------|-------|
 | task-01-storage | PVC + Pod persistence (dynamic provisioning) | 4/4 |
-| task-02-rbac | ServiceAccount + Role + RoleBinding (scoped access) | pending |
+| task-02-rbac | ServiceAccount + Role + RoleBinding (scoped access) | 4/4 |
 
 ---
 
@@ -142,8 +142,104 @@ spec:
 
 ---
 
-## Task 02 — RBAC (Pending)
+## Task 02 — RBAC: Scoped ServiceAccount Access
 
-Parked mid-session — will document once solved. Given-state already provisioned: namespace `rbac-lab` with a running Pod `sample-pod` (label `app=sample`), ready to pick back up.
+### Objective
+Create a ServiceAccount + Role + RoleBinding scoped to `get`/`list`/`watch` on `pods` within `rbac-lab` only, verified via `kubectl auth can-i --as=system:serviceaccount:rbac-lab:pod-reader-sa`.
 
-Objective: create a ServiceAccount + Role + RoleBinding scoped to `get`/`list`/`watch` on `pods` within `rbac-lab` only, verified via `kubectl auth can-i --as=system:serviceaccount:rbac-lab:pod-reader-sa`.
+Given-state: namespace `rbac-lab` with a running Pod `sample-pod` (label `app=sample`).
+
+### Final Manifests
+
+`serviceaccount.yaml`:
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pod-reader-sa
+  namespace: rbac-lab
+```
+
+`role.yaml`:
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: rbac-lab
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+```
+
+`rolebinding.yaml`:
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pod-reader-binding
+  namespace: rbac-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
+subjects:
+- kind: ServiceAccount
+  name: pod-reader-sa
+  namespace: rbac-lab
+```
+
+### Verify
+```bash
+kubectl auth can-i get pods    --as=system:serviceaccount:rbac-lab:pod-reader-sa -n rbac-lab   # yes
+kubectl auth can-i list pods   --as=system:serviceaccount:rbac-lab:pod-reader-sa -n rbac-lab   # yes
+kubectl auth can-i watch pods  --as=system:serviceaccount:rbac-lab:pod-reader-sa -n rbac-lab   # yes
+kubectl auth can-i delete pods --as=system:serviceaccount:rbac-lab:pod-reader-sa -n rbac-lab   # no  (not granted)
+kubectl auth can-i get pods    --as=system:serviceaccount:rbac-lab:pod-reader-sa -n default    # no  (scoped to rbac-lab only)
+```
+
+### Common Mistakes Made This Task
+```bash
+# ❌ Wrong — applying a namespaced object without -n and without a namespace
+#            field in metadata silently lands it in whatever namespace the
+#            current context defaults to (here: `default`), not the Role's
+#            namespace. A RoleBinding for a namespaced Role must live in the
+#            SAME namespace as that Role, or the binding is inert.
+kubectl apply -f rolebinding.yaml
+# → rolebinding.rbac.authorization.k8s.io/pod-reader-binding created (in `default`!)
+
+# ✅ Correct — either pass -n explicitly, or (safer) bake namespace into
+#            metadata so the manifest is self-contained regardless of
+#            current context:
+metadata:
+  name: pod-reader-binding
+  namespace: rbac-lab
+
+# ❌ Trap — kubectl auth can-i --as=<name> does NOT require that identity to
+#            exist as a real object. It only checks RBAC bindings against the
+#            impersonated name string. So a RoleBinding subject can reference
+#            a ServiceAccount name that was never actually created, and the
+#            can-i checks will still return "yes" — giving false confidence
+#            that a real, usable ServiceAccount is wired up.
+#            Caught here: serviceaccount.yaml created a SA named `pod-reader`,
+#            while the RoleBinding subject (and all verification commands)
+#            referenced `pod-reader-sa` — two different names, only one of
+#            which was a real object.
+kubectl get sa pod-reader-sa -n rbac-lab
+# Error from server (NotFound): serviceaccounts "pod-reader-sa" not found
+
+# ✅ Correct — the ServiceAccount name in serviceaccount.yaml, the
+#            RoleBinding's subject name, and every can-i --as= check must
+#            all match exactly the same string.
+```
+
+### Exam Tips
+- `Role` + `RoleBinding` are namespace-scoped; a RoleBinding to a namespaced Role only works when the RoleBinding itself is created in that same namespace. Cross-namespace access needs a `ClusterRole` bound via `RoleBinding` (namespace-scoped access using a cluster-wide role) or `ClusterRoleBinding` (cluster-wide access).
+- Always set `namespace:` explicitly in the manifest for namespaced RBAC objects — don't rely on remembering a `-n` flag on `apply`, especially under exam time pressure.
+- `kubectl auth can-i --as=` is a policy check, not proof a ServiceAccount exists. Cross-check with `kubectl get sa <name> -n <namespace>` when verifying an actual, usable identity rather than just the RBAC rule.

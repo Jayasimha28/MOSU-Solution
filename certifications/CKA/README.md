@@ -42,10 +42,10 @@ Prepare for and pass the Certified Kubernetes Administrator (CKA) certification 
 * ✅ NetworkPolicy (default-deny + scoped allow)
 * ✅ CoreDNS Troubleshooting
 
-### Week 4 (In Progress)
+### Week 4
 
 * ✅ Storage (PVC + dynamic provisioning)
-* ⬜ RBAC
+* ✅ RBAC (ServiceAccount + Role + RoleBinding)
 
 ### Upcoming Topics
 

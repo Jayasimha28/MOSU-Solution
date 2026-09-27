@@ -47,11 +47,17 @@ Prepare for and pass the Certified Kubernetes Administrator (CKA) certification 
 * ✅ Storage (PVC + dynamic provisioning)
 * ✅ RBAC (ServiceAccount + Role + RoleBinding)
 
+### Week 5 (In Progress) — Troubleshooting
+
+Reprioritized after checking the current official syllabus weighting — Troubleshooting is the largest domain (30%) and hadn't been covered yet.
+
+* ✅ Broken static pod (kube-scheduler) — diagnosis + fix
+
 ### Upcoming Topics
 
+* More Troubleshooting scenarios (node failure, networking, resource monitoring, log streams)
 * ETCD Backup & Restore
 * Cluster Upgrades
-* Troubleshooting
 * Mock Exams
 
 ---

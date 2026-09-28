@@ -1,0 +1,21 @@
+resources:
+- ../../base
+
+namespace: bluegreen-lab
+
+namePrefix: blue-
+
+labels:
+- pairs:
+    version: blue
+  includeSelectors: true
+
+patches:
+- path: patch.yaml
+  target:
+    kind: Deployment
+    name: web
+- path: annotation-patch.yaml
+  target:
+    kind: Deployment
+    name: web

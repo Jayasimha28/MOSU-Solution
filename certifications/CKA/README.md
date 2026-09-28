@@ -57,11 +57,20 @@ Reprioritized after checking the current official syllabus weighting — Trouble
 * ✅ Crash-looping container in a multi-container Pod — diagnosis + fix via logs
 * ✅ Missing/broken metrics-server (`kubectl top`) — diagnosis + fix
 
+### Week 6 (In Progress) — Cluster Architecture, Installation & Configuration
+
+`kubeadm` cluster bootstrap (init/join, HA control planes) deferred to KodeKloud/Udemy's bundled hands-on labs — `kind` wraps kubeadm internally and can't be used to practice the raw workflow. Everything else in this domain practiced on `cka-lab` as usual.
+
+* ✅ Kustomize — base + dev/prod overlays, configMapGenerator, secretGenerator, JSON6902 + strategic-merge patches
+* ✅ Blue/green deployment via `includeSelectors: true` + a switchable router Service
+* ✅ RBAC live verification (real token-based tests, reinforces Week 4)
+
 ### Upcoming Topics
 
+* Helm (chart install/upgrade/rollback)
+* CRDs & operators
 * ETCD Backup & Restore
-* Cluster Upgrades (kubeadm)
-* CNI/CSI/CRI, Helm/Kustomize, CRDs & operators (Cluster Architecture gaps)
+* Cluster Upgrades (kubeadm) — via KodeKloud/Udemy labs
 * Mock Exams
 
 ---

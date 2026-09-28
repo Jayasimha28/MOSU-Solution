@@ -1,0 +1,18 @@
+resources:
+- ../../base
+namespace: dev-lab
+images:
+- name: nginx
+  newTag: "1.25"
+replicas:
+- name: nginx-deployment
+  count: 1 
+configMapGenerator:
+- name: app-config
+  literals:
+  - APP_ENV=development
+  - APP_MESSAGE=Hello from DEV
+secretGenerator:
+- name: db-secret
+  literals:
+  - DB_PASSWORD=devpass123

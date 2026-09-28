@@ -1,0 +1,27 @@
+resources:
+- ../../base
+namespace: prod-lab
+images:
+- name: nginx
+  newTag: "1.27"
+replicas:
+- name: nginx-deployment
+  count: 3
+labels:
+- pairs:
+    env: prod
+  includeSelectors: true
+configMapGenerator:
+- name: app-config
+  literals:
+  - APP_ENV=production
+  - APP_MESSAGE=Hello from Prod
+secretGenerator:
+- name: db-secret
+  literals:
+  - DB_PASSWORD=prodpass456
+patches:
+- path: patch.yaml
+  target:
+    kind: Deployment
+    name: nginx-deployment

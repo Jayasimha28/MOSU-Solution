@@ -1,0 +1,90 @@
+# MisterShell Core — All-in-One on Kubernetes (kind / cka-lab)
+# Based on the official manifest from https://mistershell.com/get-started
+#
+# Prerequisite (not stored in Git — create it by hand):
+#   kubectl create namespace mistershell
+#   kubectl -n mistershell create secret generic mistershell-secrets \
+#     --from-literal=db-encryption-key="$(openssl rand -hex 32)" \
+#     --from-literal=initial-admin-password="$(openssl rand -base64 18 | tr -d '/+=')"
+#
+# Apply:
+#   kubectl -n mistershell apply -f mistershell.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mistershell-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard        # kind's local-path provisioner
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mistershell
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                  # single replica on a RWO volume — replace, don't roll
+  selector:
+    matchLabels:
+      app: mistershell
+  template:
+    metadata:
+      labels:
+        app: mistershell
+    spec:
+      containers:
+      - name: mistershell
+        image: mistershell/core:latest
+        env:
+        - name: DB_ENCRYPTION_KEY       # encrypts stored secrets — BACK THIS UP
+          valueFrom:
+            secretKeyRef:
+              name: mistershell-secrets
+              key: db-encryption-key
+        - name: INITIAL_ADMIN_PASSWORD  # first-boot admin password (skips `msh reset admin-user`)
+          valueFrom:
+            secretKeyRef:
+              name: mistershell-secrets
+              key: initial-admin-password
+        ports:
+        - containerPort: 443            # HTTPS + WebSocket (UI/API)
+        - containerPort: 80             # plain HTTP
+        - containerPort: 2222           # native SSH gateway
+        securityContext:
+          # Optional — only needed for web-application sessions (headless-Chrome sandbox).
+          # appArmorProfile field replaces the deprecated
+          # container.apparmor.security.beta.kubernetes.io annotation (K8s 1.30+).
+          appArmorProfile:
+            type: Unconfined
+          capabilities:
+            add: ["SYS_ADMIN"]
+        volumeMounts:
+        - name: data
+          mountPath: /data              # Postgres, NATS JetStream, TLS certs, config
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: mistershell-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mistershell
+spec:
+  selector:
+    app: mistershell
+  ports:
+  - name: https
+    port: 443
+    targetPort: 443
+  - name: http
+    port: 80
+    targetPort: 80
+  - name: ssh
+    port: 2222
+    targetPort: 2222

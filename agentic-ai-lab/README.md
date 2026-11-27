@@ -31,6 +31,9 @@ Other folders: `experiments/` (scratch work), `datasets/` (input data), `logs/` 
 
 ## 📚 Docs
 
+- [Architecture](docs/architecture.md): what we're building and how it grows from 01 to 06
+- [Learning path](docs/learning-path.md): learning method, per-module goals, self-checks and progress tracker
+- [Setup log](docs/setup-log.md): phase-by-phase record of the Weekend 1 setup
 - [Environment setup](docs/environment-setup.md): how the environment was built and how to use it
 - [Installed components](docs/installed-components.md): versions and file locations
 - [Troubleshooting](docs/troubleshooting.md): known issues and fixes

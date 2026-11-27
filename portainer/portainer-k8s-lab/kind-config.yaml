@@ -1,0 +1,26 @@
+# kind-config.yaml
+# portainer-lab cluster: 1 control-plane + 1 worker
+# Dedicated cluster for running Portainer Server on Kubernetes (via Helm).
+# Kept separate from cka-lab so CKA fault-injection drills can't break Portainer.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: portainer-lab
+nodes:
+  - role: control-plane
+    # Same node image as cka-lab (already cached locally → fast create)
+    image: gcr.io/k8s-staging-kind/node:v1.35.0
+    # kind nodes are containers, so a NodePort is NOT reachable from the host by default.
+    # These mappings publish host ports → node ports. kube-proxy then forwards the
+    # NodePort to the Portainer pod on whichever node it runs.
+    # Ports match the Portainer Helm chart's default NodePorts.
+    extraPortMappings:
+      - containerPort: 30779      # Portainer HTTPS UI/API
+        hostPort: 30779
+        listenAddress: "127.0.0.1"  # localhost only, not exposed on the LAN
+        protocol: TCP
+      - containerPort: 30776      # Portainer Edge agent tunnel
+        hostPort: 30776
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+  - role: worker
+    image: gcr.io/k8s-staging-kind/node:v1.35.0

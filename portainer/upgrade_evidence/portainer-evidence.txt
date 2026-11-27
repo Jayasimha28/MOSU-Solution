@@ -1,0 +1,25 @@
+portainer/portainer-ee:lts
+[
+    {
+        "Type": "volume",
+        "Name": "portainer_data",
+        "Source": "/var/lib/docker/volumes/portainer_data/_data",
+        "Destination": "/data",
+        "Driver": "local",
+        "Mode": "z",
+        "RW": true,
+        "Propagation": ""
+    },
+    {
+        "Type": "bind",
+        "Source": "/var/run/docker.sock",
+        "Destination": "/var/run/docker.sock",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+    }
+]
+{"8000/tcp":[{"HostIp":"","HostPort":"8000"}],"9443/tcp":[{"HostIp":"","HostPort":"9443"}]}
+always
+bridge kind 
+{"Version":"2.45.1","InstanceID":"<redacted>"}

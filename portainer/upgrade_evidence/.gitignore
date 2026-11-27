@@ -1,0 +1,4 @@
+# Portainer data backups contain private keys, the DB (password hashes, license),
+# and possibly registry credentials. Never commit them.
+portainer-backups/
+*.tgz

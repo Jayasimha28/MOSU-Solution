@@ -1,0 +1,38 @@
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/build.go:776 > encryption key file not present | filename=/run/portainer/portainer
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/build.go:172 > proceeding without encryption key |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/build.go:776 > encryption key file not present | filename=/run/portainer/portainer-addons
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/build.go:189 > proceeding without add-on store encryption key |
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/api/database/boltdb/db.go:168 > loading PortainerDB | filename=portainer.db
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/api/database/boltdb/db.go:204 > closing PortainerDB |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/backup.go:46 > Backing up database | from=/data/portainer.db to=/data/backups/portainer.db.bak
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/api/database/boltdb/db.go:168 > loading PortainerDB | filename=portainer.db
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrate_data.go:95 > migrating database from version 2.45.4 to 3.1.0 |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrator/migrate_ce.go:53 > migrating data | to_version=3.0.0
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrator/migrate_dbversion160.go:15 > flagging Kubernetes endpoints for namespace access policy migration |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrator/refresh_rbac_roles.go:16 > refreshing RBAC roles | context=refreshRBACRoles version=2.45.4
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrator/refresh_rbac_roles.go:53 > refreshing user authorizations |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/migrator/migrate_ce.go:77 > DB migrated | to_version=3.1.0
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libhelm/cache/manager.go:30 > Helm registry cache initialized | user_session_timeout=8h
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/useractivity/store.go:77 > cleaning the user activity log |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/useractivity/store.go:81 > user activity log cleaning succeeded |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/useractivity/store.go:84 > compacting the user activity log |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/useractivity/store.go:88 > user activity log compaction succeeded |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/cloud/cluster_setup.go:95 > starting cloud cluster setup service |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/chisel/service.go:240 > found Chisel private key file on disk | private-key=/data/chisel/private-key.pem
+2026/11/27 21:05:45 server: Reverse tunnelling enabled
+2026/11/27 21:05:45 server: Fingerprint <redacted>
+2026/11/27 21:05:45 server: Listening on http://0.0.0.0:8000
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/datastore/postinit/migrate_post_init.go:199 > executing post init migration for environment | endpoint_id=3
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/build.go:605 > current platform | current_platform=Docker
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/docker/local.go:39 > creating Docker client for local environment | environment_id=3 environment_name=local environment_type=1 environment_url=unix:///var/run/docker.sock
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > Replaying on-disk memory mappable chunks if any |
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > On-disk memory mappable chunks replay completed | duration="1.383µs"
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > Replaying WAL, this may take a while |
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > WAL segment loaded | duration="825.196µs" maxSegment=0 segment=0
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > WAL replay completed | checkpoint_replay_duration="56.922µs" chunk_snapshot_load_duration=0s mmap_chunk_replay_duration="1.383µs" total_replay_duration=1.019152ms wal_replay_duration="906.812µs" wbl_replay_duration=210ns
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/cmd/portainer/main.go:134 > starting Portainer | build_number=49 go_version=go1.27.3 image_tag=3.1.0-linux-amd64 nodejs_version=v26.13.1 pnpm_version=10.27.0 version=3.1.0 webpack_version=5.107.2
+2026/11/27 09:05PM INF github.com/portainer/portainer@v0.6.1-0.20241105012540-458d722d4754/pkg/libprometheus/zerologhandler.go:32 > Starting rule manager... |
+2026/11/27 09:05PM WRN github.com/portainer/portainer-ee/api/http/server.go:376 > Addons require a Kubernetes deployment with an in-cluster ServiceAccount; the addon lifecycle API and gateway are disabled |
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/server.go:779 > starting HTTPS server | bind_address=:9443
+2026/11/27 09:05PM INF github.com/portainer/portainer-ee/api/http/server.go:771 > starting HTTP server | bind_address=:9000
+2026/11/27 09:06PM WRN github.com/portainer/portainer-ee/api/http/handler/system/status.go:46 > The /status endpoint is deprecated and will be removed in a future version of Portainer. Please use the /system/status endpoint instead. |

@@ -1,0 +1,27 @@
+# pvc-backup-pod.yaml
+# Throwaway helper pod that mounts the Portainer PVC READ-ONLY so we can tar /data out.
+# K8s equivalent of: docker run --rm -v portainer_data:/data:ro alpine ...
+#
+# Only run this while Portainer is scaled to 0. The PVC is ReadWriteOnce and
+# portainer.db must not be copied while Portainer is writing to it.
+# The PV is local-path (pinned to one node), so the scheduler places this pod on that node.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pvc-backup
+  namespace: portainer
+spec:
+  restartPolicy: Never
+  containers:
+    - name: backup
+      image: alpine:3.20
+      command: ["sleep", "3600"]    # stays up so we can `kubectl exec` into it
+      volumeMounts:
+        - name: data
+          mountPath: /data
+          readOnly: true
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: portainer
+        readOnly: true

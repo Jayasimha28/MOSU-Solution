@@ -1,0 +1,3 @@
+# PVC backups contain private keys, the DB (password hashes, license). Never commit them.
+backups/
+*.tgz

@@ -18,6 +18,7 @@ Captured documentation from setting up Portainer Business Edition (BE), onboardi
 | `04-known-issues-and-fixes/` | Findings, gotchas, and the corrected verdict on the Import/LoadBalancer issue |
 | `05-portainer-server-upgrade/` | Portainer Server Upgrade runbook: 2.45.1 → 2.45.4 LTS → 3.1.0 STS, with backups and rollback |
 | `06-portainer-server-on-k8s/` | Portainer server inside Kubernetes: dedicated kind cluster, Helm install, PVC backup, `helm upgrade` to 3.1.0, friendly hostname |
+| `07-portainer-db-inspection/` | What DB Portainer uses (BoltDB), `bbolt` CLI setup, backup → extract → inspect workflow, 2.45.x data comparison |
 
 Hands-on working folders (next to `DOC/`):
 

@@ -1,0 +1,13 @@
+# Top-level dependencies (pinned, verified 2026-11-28, Python 3.12.3)
+# Full transitive lock: requirements-lock.txt
+langchain==1.5.2
+langgraph==1.2.24
+langchain-ollama==1.2.0
+langchain-core==1.8.5
+chromadb==1.5.9
+fastapi==0.165.0
+uvicorn==0.54.0
+streamlit==1.67.0
+mcp==2.3.0
+pytest==9.2.0
+ruff==0.17.6

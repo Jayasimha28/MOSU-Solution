@@ -13,7 +13,7 @@ flowchart LR
 - [x] Download and test `qwen2.5:3b` (about 12 tok/s, 2.2 GB RAM, tool calling works)
 - [x] VS Code (Ruff extension) and Git verified, gh installed
 - [x] Verify all components; Docker and the kind labs unchanged
-- [ ] ⏳ Decide on the Ollama bind address (`0.0.0.0` vs `127.0.0.1`)
+- [x] Ollama bind address limited to `127.0.0.1:11434`
 - [ ] ⏳ `gh auth login`
 
 ## 🤖 Milestone 2: Sunday, first AI application

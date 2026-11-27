@@ -2,6 +2,8 @@
 
 ## 1. Ollama listens on all interfaces
 
+> ✅ **Resolved on 2026-11-28.** Ollama is now bound to `127.0.0.1:11434`. This section is kept for reference, for example if a reinstall or someone else's change brings `0.0.0.0` back.
+
 **Symptom:** `ss -ltn | grep 11434` shows `*:11434`, even though the installer printed "available at 127.0.0.1:11434".
 
 **Cause:** an earlier Ollama install (Feb 2026) left `/etc/systemd/system/ollama.service.d/override.conf` containing `OLLAMA_HOST=0.0.0.0`. The Ollama API has **no authentication**, so any device on the same network can run or pull models on this machine.

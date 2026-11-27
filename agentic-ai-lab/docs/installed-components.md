@@ -27,7 +27,7 @@ Verified on **2026-11-28**.
 | Binary | `/usr/local/bin/ollama` |
 | Libraries | `/usr/local/lib/ollama` (5.1 GB, mostly unused CUDA/ROCm GPU libraries) |
 | Service | `/etc/systemd/system/ollama.service` (enabled, starts at boot) |
-| Override | `/etc/systemd/system/ollama.service.d/override.conf` → `OLLAMA_HOST=0.0.0.0` ⚠️ |
+| Override | `/etc/systemd/system/ollama.service.d/override.conf` → `OLLAMA_HOST=127.0.0.1:11434` 🔒 (was `0.0.0.0` until 2026-11-28) |
 | Model store | `/usr/share/ollama/.ollama/models` |
 | API | `http://localhost:11434` |
 | Group changes | `ollama` user added to `render` and `video`; `jay` added to `ollama` (takes effect at next login) |

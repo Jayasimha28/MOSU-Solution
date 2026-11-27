@@ -110,5 +110,5 @@ streamlit run app.py               # 8501 is free
 |------|-----|--------|
 | Ollama install | sudo, systemd service, new system user | ✅ done by Jay |
 | gh install | sudo, new apt source | ✅ done by Jay |
-| Ollama bind address | existing `OLLAMA_HOST=0.0.0.0` exposes the API to the LAN | ⏳ Jay to decide, see [troubleshooting](troubleshooting.md#1-ollama-listens-on-all-interfaces) |
+| Ollama bind address | existing `OLLAMA_HOST=0.0.0.0` exposes the API to the LAN | ✅ changed to `127.0.0.1:11434` by Jay, see [troubleshooting](troubleshooting.md#1-ollama-listens-on-all-interfaces) |
 | `gh auth login` | interactive browser login | ⏳ Jay |

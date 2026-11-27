@@ -55,7 +55,7 @@ Consequence of the location change: the lab is tracked by the existing `MOSU-Sol
 
 ### 🔍 Discoveries during Phase 4
 1. **An earlier Ollama install (2026-02-22)** existed. The installer printed "Cleaning up old version".
-2. Its drop-in `/etc/systemd/system/ollama.service.d/override.conf` sets **`OLLAMA_HOST=0.0.0.0`**, so the API is reachable from the LAN with no authentication. The installer's "available at 127.0.0.1" message is misleading; `ss` shows `*:11434`. **Left unchanged pending Jay's decision.**
+2. Its drop-in `/etc/systemd/system/ollama.service.d/override.conf` sets **`OLLAMA_HOST=0.0.0.0`**, so the API is reachable from the LAN with no authentication. The installer's "available at 127.0.0.1" message is misleading; `ss` shows `*:11434`. **Changed to `127.0.0.1:11434` after Jay's review (see Open items).**
 3. The old model **`qwen2.5:7b` (4.7 GB)** survived the reinstall and was kept, for quality comparison.
 4. **mcp 2.x** renamed `FastMCP` to `MCPServer`, so v1 tutorial imports fail.
 
@@ -80,7 +80,7 @@ Created: [README](../README.md), [environment-setup](environment-setup.md), [ins
 
 ## ⏳ Open items
 
-- [ ] Decide on the Ollama bind address (`0.0.0.0` → `127.0.0.1:11434`), see [troubleshooting §1](troubleshooting.md#1-ollama-listens-on-all-interfaces)
+- [x] Ollama bind address changed `0.0.0.0` → `127.0.0.1:11434` (Jay, 2026-11-28). Verified: `ss` shows `127.0.0.1:11434`, localhost OK, LAN IP `192.168.0.11:11434` refused, models intact. There were 0 active connections before the change, so nothing broke.
 - [ ] `gh auth login` + `gh auth setup-git`
 - [ ] Review and commit the lab files
 - [ ] Optional: remove the unused CUDA/ROCm libraries (about 3+ GB)

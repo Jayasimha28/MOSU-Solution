@@ -22,6 +22,9 @@ secrets/
 kubeconfig*
 *credentials*.json
 
+# Personal planning notes (this repo is PUBLIC): kept locally, never committed
+docs/private/
+
 # Local model data / vector stores (Ollama stores models outside the repo,
 # but keep any local copies or Chroma persistence dirs out of git)
 *.gguf

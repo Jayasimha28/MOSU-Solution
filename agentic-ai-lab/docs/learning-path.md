@@ -2,7 +2,7 @@
 
 **Goal:** be able to design, build and *explain* local AI agents, from a single tool-calling loop to a multi-agent system that inspects Kubernetes, at ₹0 cost.
 
-See [architecture.md](architecture.md) for how the pieces fit together.
+See [architecture.md](architecture.md) for how the pieces fit together, and [master-roadmap.md](master-roadmap.md) for the long-term plan, sequence and open security gaps.
 
 ## 1. How to learn (method)
 

@@ -31,6 +31,7 @@ Other folders: `experiments/` (scratch work), `datasets/` (input data), `logs/` 
 
 ## 📚 Docs
 
+- [Master roadmap](docs/master-roadmap.md): long-term plan (phases → modules), status, security gaps and sequence
 - [Architecture](docs/architecture.md): what we're building and how it grows from 01 to 06
 - [Learning path](docs/learning-path.md): learning method, per-module goals, self-checks and progress tracker
 - [Setup log](docs/setup-log.md): phase-by-phase record of the Weekend 1 setup

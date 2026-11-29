@@ -128,3 +128,15 @@ flowchart LR
 | Never put secrets, kubeconfig or tokens in prompts, logs or git | The model and logs are not secret stores |
 | Log every tool call (name, args, result size) to `logs/` | Debugging and auditing agent decisions |
 | Max-iterations / timeout on every loop | Small models can loop |
+
+## 6. Persistence plan (decided 2026-11-30)
+
+Add each store only when a module gives it a concrete reason.
+
+| Data | Store | When | Notes |
+|---|---|---|---|
+| Document embeddings | **ChromaDB** (local folder, no server) | Module 03 (RAG) | `chroma_db/` is git-ignored |
+| Conversation checkpoints / paused approvals | `InMemorySaver` → **SQLite** → **Postgres** | When a web UI needs threads to survive restarts | Swapping the checkpointer leaves the graph code unchanged |
+| Approval audit log (who approved what, when) | **Postgres** | Module 05 (actions on a real cluster) | |
+
+**Postgres = the existing local PG 18 on `:5432`**, with a dedicated role and database for this project (`agentic_lab` / `agentic_lab`), following the role-and-DB-per-project pattern. No new server or container.

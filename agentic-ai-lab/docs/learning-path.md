@@ -35,7 +35,7 @@ flowchart LR
   3. What happens if I don't append the tool result back to the messages?
   4. Why does the loop need a max-iterations limit?
 
-### 02 · LangGraph 🔜
+### 02 · LangGraph ✅ *(2026-11-30)*
 - **Learn:** state, nodes, edges, conditional edges, checkpointing (memory across turns), human-in-the-loop interrupts.
 - **Build:** rebuild the 01 agent as a graph; add a "confirm before action" interrupt.
 - **Self-check:** map each line of the 01 loop to a node or edge. What does the checkpointer store?
@@ -66,7 +66,7 @@ flowchart LR
 |---|---|---|---|
 | 00 Environment | ✅ 2026-11-28 | `dda9ed3` | [setup-log](setup-log.md) |
 | 01 Python agent basics | ✅ 2026-11-29 | (this commit) | [module README](../01-python-agent-basics/README.md): 8 failure modes found and fixed, 22 tests |
-| 02 LangGraph | 🔜 | n/a | |
+| 02 LangGraph | ✅ 2026-11-30 | (this commit) | [module README](../02-langgraph/README.md): custom state, memory, freshness, HITL; 11 failure modes |
 | 03 RAG | 🔜 | n/a | |
 | 04 MCP | 🔜 | n/a | |
 | 05 Kubernetes agent | 🔜 | n/a | |

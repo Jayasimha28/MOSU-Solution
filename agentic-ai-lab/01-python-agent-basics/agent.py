@@ -28,11 +28,13 @@ If you could not get data for an area the user asked about, say it was not check
 llm = ChatOllama(model="qwen2.5:3b", temperature=0).bind_tools(ALL_TOOLS)
 
 
-def execute_tool_call(call: dict) -> dict:
-    """Run one tool call safely. Problems become error results the LLM can see."""
-    tool = TOOLS_BY_NAME.get(call["name"])
+def execute_tool_call(call: dict, tools_by_name: dict | None = None) -> dict:
+    """Run one tool call safely. Problems become error results the LLM can see.
+    tools_by_name lets other modules reuse this with their own tool set."""
+    tools_by_name = tools_by_name or TOOLS_BY_NAME
+    tool = tools_by_name.get(call["name"])
     if tool is None:  # failure mode 7: model asked for a tool that doesn't exist
-        return {"error": f"unknown tool '{call['name']}'. Available: {sorted(TOOLS_BY_NAME)}"}
+        return {"error": f"unknown tool '{call['name']}'. Available: {sorted(tools_by_name)}"}
 
     allowed = set(tool.args)  # argument names from the tool's schema
     invented = set(call["args"]) - allowed

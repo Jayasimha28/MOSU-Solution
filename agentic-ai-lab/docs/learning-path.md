@@ -25,7 +25,7 @@ flowchart LR
 
 ## 2. Modules
 
-### 01 · Python agent basics ⏳ *(Weekend 1, Sunday)*
+### 01 · Python agent basics ✅ *(Weekend 1, Sunday)*
 - **Learn:** chat messages (system/user/assistant/tool), conversation history, tool schemas, `bind_tools`, the tool-call loop, temperature.
 - **Build:** local system monitoring agent: *"Check my laptop health and tell me if anything needs attention."*
 - **Done when:** the agent picks the right tools by itself, the tools have pytest tests, and ruff is clean.
@@ -65,7 +65,7 @@ flowchart LR
 | Module | Status | Commit | Notes |
 |---|---|---|---|
 | 00 Environment | ✅ 2026-11-28 | `dda9ed3` | [setup-log](setup-log.md) |
-| 01 Python agent basics | ⏳ | n/a | |
+| 01 Python agent basics | ✅ 2026-11-29 | (this commit) | [module README](../01-python-agent-basics/README.md): 8 failure modes found and fixed, 22 tests |
 | 02 LangGraph | 🔜 | n/a | |
 | 03 RAG | 🔜 | n/a | |
 | 04 MCP | 🔜 | n/a | |

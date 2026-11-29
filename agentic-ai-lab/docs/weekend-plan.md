@@ -14,9 +14,9 @@ flowchart LR
 - [x] VS Code (Ruff extension) and Git verified, gh installed
 - [x] Verify all components; Docker and the kind labs unchanged
 - [x] Ollama bind address limited to `127.0.0.1:11434`
-- [ ] ⏳ `gh auth login`
+- [x] `gh auth login` (completed by Jay)
 
-## 🤖 Milestone 2: Sunday, first AI application
+## 🤖 Milestone 2: Sunday, first AI application ✅
 
 Project: **Local AI system monitoring agent** in [01-python-agent-basics/](../01-python-agent-basics/)
 
@@ -31,9 +31,10 @@ Project: **Local AI system monitoring agent** in [01-python-agent-basics/](../01
 
 Target prompt: *"Check my laptop health and tell me if anything needs attention."*
 
-> `psutil` isn't installed yet. Add it on Sunday (`pip install psutil`) and pin it in `requirements.txt`.
+**Result:** all 6 steps done, plus Step 5 hardening: thresholds in code, safe tool execution, a scope rule, and numbers printed by code. 8 failure modes were found by experiment and fixed; 22 pytest tests pass. `psutil==7.2.2` is pinned. Details are in the [module README](../01-python-agent-basics/README.md).
 
 ## 📤 Milestone 3: end of weekend
 
 - [ ] Code and notes committed to the `MOSU-Solution` repo (after Jay reviews them)
+- [x] Self-check answers in the module README confirmed by Jay
 - [ ] Be able to explain every tool, prompt and loop iteration without AI help

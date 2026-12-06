@@ -11,10 +11,12 @@ Prepare for and pass the Certified Kubernetes Administrator (CKA) certification 
 
 * Ubuntu Linux
 * VS Code
-* Kind Kubernetes Cluster
-* kubectl
+* Kind Kubernetes Cluster (`cka-lab`: 1 control-plane + 2 workers, **Kubernetes v1.37.0**, kind v0.33.0)
+* kubectl v1.37.3
 * Docker
 * GitHub
+
+> 🎯 **Exam alignment:** the CKA exam is based on **Kubernetes v1.37** (checked 2026-12-06 on [training.linuxfoundation.org](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)). The exam usually adopts a new minor version 4–8 weeks after it is released, so check that page before booking and bump the image in [kind-config.yaml](cluster-setup/kind-config.yaml) to match. Weeks 1–6 were practiced on v1.35.
 
 ---
 

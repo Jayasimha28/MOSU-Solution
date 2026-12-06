@@ -1,7 +1,7 @@
 # Week 06 — Cluster Architecture, Installation & Configuration
 
 **CKA Domain:** Cluster Architecture, Installation & Configuration (25%)
-**Week:** 06 · **Score so far:** 38/38 (100%)
+**Week:** 06 · **Score so far:** 41/42 (98%)
 **Status:** In Progress
 **Date:** 2026-09-28
 
@@ -20,7 +20,7 @@ This domain also covers `kubeadm` cluster bootstrap (init/join) and HA control p
 | task-01-kustomize | Base + environment overlays (dev/prod), configMapGenerator, secretGenerator, JSON6902 patches | 16/16 |
 | task-02-bluegreen | Blue/green deployment via `includeSelectors: true`, switchable router Service, strategic-merge patch | 8/8 |
 | task-03-rbac-live-verification | Live token-based RBAC verification (not just `can-i`) reinforcing Week 4 | 4/4 |
-| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) + speed drill | 5/5 (~45 min) · drill 5/5 (~22 min vs 10) |
+| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) + speed drill | 5/5 (~45 min) · drill 1: 5/5 (~22 min) · drill 2: 3/4 (~17 min) |
 
 ---
 
@@ -692,6 +692,46 @@ Lessons from the drill:
 - `kubens` isn't on the exam machine; the built-in equivalent (Helm respects it too) is `k config set-context --current --namespace=<ns>`.
 - kubectl muscle memory: it's `helm rollback`, not `helm rollout`; and `helm history|get|status|upgrade` always need the RELEASE name first.
 - `ls` the output directory at the end — a typo created a stray `/tmp/drill/history.txt.`, and graders check exact filenames.
+
+### Speed Drill 2 — CKA-style CRD handling (3/4 first pass → 4/4 after fix, ~17 min)
+> 1. Template `traefik/traefik` **43.0.1** for release `traefik` in ns `traefik-system`, **including CRDs**, to `/tmp/helm2/traefik-full.yaml` (install nothing).
+> 2. Install the same chart/version as `traefik` in new ns `traefik-system`: CRDs **not** installed, Deployment **2 replicas**.
+> 3. One release somewhere is in a **failed** state — find it, uninstall it (no history), write `<namespace>/<release>` to `/tmp/helm2/failed-release.txt`.
+> 4. Save all releases in all namespaces to `/tmp/helm2/releases.txt`.
+
+```bash
+# 3 first — quick win (good exam tactic)
+helm list -A                                    # failed releases show here (or: helm list -A --failed)
+echo "ops/legacy-api" > /tmp/helm2/failed-release.txt
+helm uninstall legacy-api -n ops
+
+# 1 — template omits crds/ by default
+helm template traefik traefik/traefik --version 43.0.1 -n traefik-system \
+  --kube-version 1.37.0 --include-crds > /tmp/helm2/traefik-full.yaml   # 25 CRDs + Deployment
+
+# 2 — install includes crds/ by default; nested key found via indentation
+helm install traefik traefik/traefik --version 43.0.1 -n traefik-system --create-namespace \
+  --skip-crds --set deployment.replicas=2
+k get crd | grep -c traefik                     # 0
+helm get values traefik -n traefik-system       # deployment.replicas: 2  ← verify EVERY requirement landed
+
+helm list -A > /tmp/helm2/releases.txt          # last, after all changes
+```
+
+CRDs in a chart's `crds/` folder are handled by **Helm flags, not values** (other charts, e.g. argo-cd, gate CRDs behind a values key like `crds.install` — check `helm show values` first, then `--help`):
+
+| Command | `crds/` default | Flag |
+|---|---|---|
+| `helm template` | excluded | `--include-crds` |
+| `helm install` | installed if not present | `--skip-crds` |
+| `helm upgrade` | never touched | — |
+
+Lessons from the drill:
+- **Same slip as drill 1:** the first install missed a requirement (`replicas=2`) → partial = zero on the exam. Count requirements vs. flags before Enter; `helm get values` right after.
+- **Schema charts reject bad keys** (`values.schema.json`): `--set replicas=2` → `additional properties 'replicas' not allowed`. Charts without a schema (podinfo) silently ignore them. Don't rely on either — read the dry-run.
+- **Nested keys:** `replicas:` was indented under `deployment:` → `deployment.replicas`. Find the parent with `helm show values C | grep -n -B8 "  replicas:" | grep -E "^[0-9]+-[a-zA-Z]"`.
+- **`helm upgrade` without `--version` silently jumped 43.0.1 → 43.1.0.** Always pin. A rollback wouldn't fix it (rev 1 had 1 replica) — re-upgrade with `--version 43.0.1` plus the values.
+- Re-generate output files (`releases.txt`) after any later change — graders compare against live state.
 
 ### Quick Reference
 ```

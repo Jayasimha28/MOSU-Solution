@@ -1,7 +1,7 @@
 # Week 06 — Cluster Architecture, Installation & Configuration
 
 **CKA Domain:** Cluster Architecture, Installation & Configuration (25%)
-**Week:** 06 · **Score so far:** 33/33 (100%)
+**Week:** 06 · **Score so far:** 38/38 (100%)
 **Status:** In Progress
 **Date:** 2026-09-28
 
@@ -20,7 +20,7 @@ This domain also covers `kubeadm` cluster bootstrap (init/join) and HA control p
 | task-01-kustomize | Base + environment overlays (dev/prod), configMapGenerator, secretGenerator, JSON6902 patches | 16/16 |
 | task-02-bluegreen | Blue/green deployment via `includeSelectors: true`, switchable router Service, strategic-merge patch | 8/8 |
 | task-03-rbac-live-verification | Live token-based RBAC verification (not just `can-i`) reinforcing Week 4 | 4/4 |
-| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) | 5/5 ⏱️ ~45 min vs 8 min target |
+| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) + speed drill | 5/5 (~45 min) · drill 5/5 (~22 min vs 10) |
 
 ---
 
@@ -660,6 +660,38 @@ helm template api podinfo/podinfo -n team-a --kube-version=1.37.0 > api-manifest
 - `helm history` before `helm rollback` — pick the revision by the CHART column, not by assuming "previous = N-1".
 - "Currently deployed" questions → `helm get manifest|values`. "Generate manifests" questions → `helm template` (+ `--kube-version` if it complains).
 - `--dry-run=client` on install/upgrade/rollback costs seconds and caught a broken upgrade here before it was applied.
+
+### Speed Drill 1 (5/5 correct, ~22 min vs 10 min limit — down from ~45)
+> 1. Install `podinfo/podinfo` **6.14.1** as `frontend` in new ns `web-prod`: 2 replicas, `ui.message="CKA drill"`, `logLevel=debug`.
+> 2. Upgrade to the **latest** chart version, keep all settings, replicas → 4.
+> 3. Save the current release's user-supplied values to `/tmp/drill/frontend-values.yaml` (valid values file).
+> 4. Roll back to revision 1.
+> 5. Uninstall but **keep history**; save the history to `/tmp/drill/history.txt`.
+
+```bash
+helm search repo podinfo/podinfo -l | head -3        # -l = --versions → latest is 6.17.0
+helm install frontend podinfo/podinfo --version 6.14.1 -n web-prod --create-namespace \
+  --set replicaCount=2,ui.message="CKA drill",logLevel=debug
+helm upgrade frontend podinfo/podinfo --version 6.17.0 -n web-prod --reset-then-reuse-values --set replicaCount=4
+mkdir -p /tmp/drill
+helm get values frontend -n web-prod -o yaml > /tmp/drill/frontend-values.yaml   # AFTER the upgrade = "current"
+helm rollback frontend 1 -n web-prod
+helm uninstall frontend -n web-prod --keep-history
+helm history frontend -n web-prod > /tmp/drill/history.txt
+# 1  superseded   podinfo-6.14.1  Install complete
+# 2  superseded   podinfo-6.17.0  Upgrade complete
+# 3  uninstalled  podinfo-6.14.1  Uninstallation complete   ← was "Rollback to 1" — --keep-history OVERWRITES the last revision's status/description
+```
+
+Lessons from the drill:
+- **Read every requirement before typing.** Missing `logLevel` on the first install cost a dry-run, install, uninstall and reinstall — the single biggest time loss. Fixing it via upgrade instead would have been *wrong*: step 4's rollback to revision 1 would restore the values without `logLevel`.
+- **Helm silently ignores unknown keys:** `--set replicasCount=4` (typo) → no error, chart default stays. Only a dry-run or `helm get values` catches it.
+- **Check a values key in the rendered output by its rendered form**, not its name: `logLevel: debug` appears as `--level=debug` in the container command.
+- `helm install --dry-run=client` never contacts the cluster → hits the offline `kubeVersion` v1.20.0 default (Helm v4). Use `--dry-run=server`. (`upgrade` dry-runs read the release from the cluster, so they're unaffected.)
+- `helm uninstall --dry-run` is a plain boolean — `=client`/`=server` are rejected.
+- `kubens` isn't on the exam machine; the built-in equivalent (Helm respects it too) is `k config set-context --current --namespace=<ns>`.
+- kubectl muscle memory: it's `helm rollback`, not `helm rollout`; and `helm history|get|status|upgrade` always need the RELEASE name first.
+- `ls` the output directory at the end — a typo created a stray `/tmp/drill/history.txt.`, and graders check exact filenames.
 
 ### Quick Reference
 ```

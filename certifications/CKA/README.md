@@ -66,10 +66,11 @@ Reprioritized after checking the current official syllabus weighting — Trouble
 * ✅ Kustomize — base + dev/prod overlays, configMapGenerator, secretGenerator, JSON6902 + strategic-merge patches
 * ✅ Blue/green deployment via `includeSelectors: true` + a switchable router Service
 * ✅ RBAC live verification (real token-based tests, reinforces Week 4)
+* ✅ Helm — install/upgrade/rollback/get/template/uninstall, upgrade value-loss trap, exam-style task 5/5 (first session on K8s v1.37; speed still needs a drill)
 
 ### Upcoming Topics
 
-* Helm (chart install/upgrade/rollback)
+* Helm speed drill (target ≤ 8 min per task)
 * CRDs & operators
 * ETCD Backup & Restore
 * Cluster Upgrades (kubeadm) — via KodeKloud/Udemy labs

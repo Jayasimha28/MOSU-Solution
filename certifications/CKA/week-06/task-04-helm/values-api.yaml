@@ -1,0 +1,13 @@
+# values-api.yaml
+# Overrides for the exam-style task: release `api` (chart podinfo/podinfo) in ns `team-a`.
+# Equivalent to: --set replicaCount=3,service.type=NodePort,service.nodePort=30080
+#
+# Install:  helm install api podinfo/podinfo --version 6.15.0 -n team-a --create-namespace -f values-api.yaml
+# Upgrade:  helm upgrade api podinfo/podinfo --version 6.16.0 -n team-a -f values-api.yaml --set ui.color="#ff0000"
+#
+# Tip: capture a live release's overrides as a clean values file (no header line) with:
+#   helm get values api -n team-a -o yaml > values-api.yaml
+replicaCount: 3
+service:
+  type: NodePort
+  nodePort: 30080

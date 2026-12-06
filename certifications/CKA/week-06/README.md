@@ -1,7 +1,7 @@
 # Week 06 — Cluster Architecture, Installation & Configuration
 
 **CKA Domain:** Cluster Architecture, Installation & Configuration (25%)
-**Week:** 06 · **Score so far:** 28/28 (100%)
+**Week:** 06 · **Score so far:** 33/33 (100%)
 **Status:** In Progress
 **Date:** 2026-09-28
 
@@ -20,6 +20,7 @@ This domain also covers `kubeadm` cluster bootstrap (init/join) and HA control p
 | task-01-kustomize | Base + environment overlays (dev/prod), configMapGenerator, secretGenerator, JSON6902 patches | 16/16 |
 | task-02-bluegreen | Blue/green deployment via `includeSelectors: true`, switchable router Service, strategic-merge patch | 8/8 |
 | task-03-rbac-live-verification | Live token-based RBAC verification (not just `can-i`) reinforcing Week 4 | 4/4 |
+| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) | 5/5 ⏱️ ~45 min vs 8 min target |
 
 ---
 
@@ -516,3 +517,156 @@ Confirms RBAC grants are additive and fully independent per verb/resource — gr
 - `kubectl auth can-i --as=` is a fast policy prediction; a real token-based test via a separate context is the only way to prove an identity *actually* behaves as expected end-to-end (including things like whether the referenced ServiceAccount itself even exists — see Week 4's `pod-reader-sa` naming-mismatch lesson).
 - Role permissions are additive across every RoleBinding referencing the same subject — there's no "deny" rule in Kubernetes RBAC, only grants. Removing access means removing/editing the RoleBinding or Role, not adding a negative rule.
 - A ConfigMap/Secret's value being readable via `exec` has nothing to do with Base64 vs plaintext storage — it's entirely about who has `pods/exec` RBAC permission on that specific Pod.
+
+---
+
+## Task 04 — Helm: Chart Lifecycle
+
+### Objective
+Manage an application end to end with Helm: find a chart and its versions, install with overrides, upgrade without losing settings, roll back, inspect what is actually deployed, and clean up. Practiced on `cka-lab` **Kubernetes v1.37.0** (the current exam version), Helm v4.0.0, chart `podinfo/podinfo` (6.15.0 → 6.17.0). Helm v3 and v4 share every command used here.
+
+### Core Concepts
+| Term | Meaning |
+|---|---|
+| Chart | Package of templated manifests + default `values.yaml` |
+| Release | One installed instance of a chart (name + namespace) |
+| Revision | Numbered snapshot of a release; every install/upgrade/rollback adds one |
+| Values precedence | chart defaults < `-f file.yaml` < `--set` |
+
+Release state lives in **Secrets in the release namespace**: `sh.helm.release.v1.<release>.v<revision>` (type `helm.sh/release.v1`). That is what `history` and `rollback` read.
+
+### Walkthrough — Verified Live
+```bash
+# Find a chart and its versions (CHART VERSION ≠ APP VERSION in general — --version means CHART version)
+helm repo add podinfo https://stefanprodan.github.io/podinfo && helm repo update
+helm search repo podinfo --versions
+helm show values podinfo/podinfo --version 6.16.0 > /tmp/defaults.yaml   # editable copy of defaults
+
+# Install a pinned version with overrides
+helm install web podinfo/podinfo --version 6.16.0 -n helm-lab --create-namespace \
+  --set replicaCount=2 --set ui.message="v1 from helm"
+helm list                 # EMPTY — only looks at the current namespace (default)
+helm list -n helm-lab     # web  helm-lab  1  deployed  podinfo-6.16.0
+helm get values web -n helm-lab          # only user-supplied overrides
+helm get values web -n helm-lab --all    # computed: defaults + overrides
+k get secrets -n helm-lab                # sh.helm.release.v1.web.v1
+```
+
+### The Upgrade Trap — Values Are NOT Carried Over
+```bash
+helm upgrade web podinfo/podinfo --version 6.17.0 -n helm-lab --set ui.message="v2 from helm"
+k get deploy -n helm-lab
+# web-podinfo   1/1   ← replicaCount=2 from rev 1 silently LOST, chart default (1) applied
+helm get values web -n helm-lab
+# ui:
+#   message: v2 from helm      ← replicaCount is gone
+```
+
+| Upgrade style | Values used |
+|---|---|
+| no `--set` / `-f` at all | previous release's values reused |
+| `--set x=…` / `-f file` | chart defaults + **only** what this command passes ⚠️ |
+| `--reuse-values --set x=…` | previous values + `x`, merged against the **old** chart's defaults |
+| `--reset-then-reuse-values --set x=…` | **new** chart defaults + previous values + `x` ✅ best across chart version bumps |
+| `-f values.yaml` with everything | exactly what you pass — explicit and safe |
+
+### Rollback Creates a NEW Revision
+```bash
+helm rollback web 1 -n helm-lab
+helm history web -n helm-lab
+# 1  superseded  podinfo-6.16.0  Install complete
+# 2  superseded  podinfo-6.17.0  Upgrade complete
+# 3  deployed    podinfo-6.16.0  Rollback to 1      ← history only moves forward
+```
+The Pods came back with the **same ReplicaSet hash** as revision 1 (`94c868578`): identical Pod template → the Deployment reuses the old ReplicaSet instead of creating a new one.
+
+### Render, Inspect, Clean Up
+```bash
+# helm template = offline render, no cluster contact, no release created
+helm template web podinfo/podinfo --version 6.17.0 --set replicaCount=3 --kube-version 1.37.0 > rendered.yaml
+# → also renders the chart's `helm test` hook Pods (templates/tests/) — they are NOT part of a normal install
+
+# --dry-run shows REVISION: 5 / pending-upgrade, but `helm history` is unchanged — nothing stored
+helm upgrade web podinfo/podinfo --version 6.17.0 -n helm-lab -f web-values.yaml --dry-run=client
+
+# What is ACTUALLY deployed (stored manifest of the current revision, no test hooks)
+helm get manifest web -n helm-lab
+
+helm uninstall web -n helm-lab
+k get all,secrets -n helm-lab   # No resources — workloads AND all revision Secrets gone (no rollback possible)
+k get ns helm-lab               # namespace survives — Helm never deletes namespaces
+# use `helm uninstall --keep-history` to keep the revision Secrets
+```
+
+### Exam-Style Task (5/5, ~45 min vs 8 min target)
+> 1. Install `podinfo/podinfo` **6.15.0** as release `api` in new ns `team-a`: 3 replicas, NodePort Service on 30080.
+> 2. Upgrade to **6.16.0** keeping all settings; set UI color `#ff0000`.
+> 3. Roll back to the revision that ran 6.15.0.
+> 4. Save the manifest of the **currently deployed** release to `/tmp/cka/api-manifest.yaml`.
+> 5. Save all releases in all namespaces to `/tmp/cka/releases.txt`.
+
+```bash
+helm install api podinfo/podinfo --version 6.15.0 -n team-a --create-namespace \
+  --set replicaCount=3,service.type=NodePort,service.nodePort=30080      # or -f task-04-helm/values-api.yaml
+helm upgrade api podinfo/podinfo --version 6.16.0 -n team-a \
+  --reset-then-reuse-values --set ui.color="#ff0000" --dry-run=client  # dry-run first, then for real
+helm rollback api 1 -n team-a          # → rev 3 "Rollback to 1" (also reverts the color — it was a rev-2 value)
+mkdir -p /tmp/cka
+helm get manifest api -n team-a > /tmp/cka/api-manifest.yaml
+helm list -A > /tmp/cka/releases.txt
+```
+Verified: rev 3 deployed on `podinfo-6.15.0`, 3/3 Ready, NodePort 30080, saved manifest byte-identical to `helm get manifest`.
+
+### Hit Live: `--reuse-values` + Chart Version Bump → nil pointer
+```bash
+helm upgrade api podinfo/podinfo -n team-a --reuse-values --version 6.16.0 --set ui.color="#ff0000" --dry-run=client
+# Error: UPGRADE FAILED: podinfo/templates/tests/spiffe.yaml:1:14
+#   executing ... at <.Values.spiffe.enabled>: nil pointer evaluating interface {}.enabled
+```
+Diagnosis: diff the defaults of both chart versions — `spiffe:` exists in 6.16.0's `values.yaml` but not in 6.15.0's. `--reuse-values` builds from the previous release's values (computed from **6.15.0** defaults), so the new template reads a key that doesn't exist. Fix: `--reset-then-reuse-values`, or no reuse flag plus `-f <saved values>`. Both dry-run to the same manifest.
+
+### Common Mistakes / Traps
+```bash
+# ❌ Trap — one --set followed by bare key=value args
+helm install api podinfo/podinfo --set replicaCount=3 service.type=NodePort
+# Error: expected at most two arguments, unexpected arguments: service.type=NodePort
+# ✅ Correct — repeat --set, or comma-separate: --set replicaCount=3,service.type=NodePort
+
+# ❌ Trap — forgetting the RELEASE positional arg
+helm upgrade podinfo/podinfo --version 6.17.0 -n helm-lab
+# Error: "helm upgrade" requires 2 arguments
+# ✅ Correct — helm upgrade RELEASE CHART ...
+
+# ❌ Trap — using `helm template` for "the currently deployed manifest"
+helm template api podinfo/podinfo -n team-a --kube-version=1.37.0 > api-manifest.yaml
+# → renders LATEST chart (WARN selected=6.17.0) with DEFAULT values: replicas 1, ClusterIP — not what's running
+# ✅ Correct — helm get manifest api -n team-a   (reads the stored revision; no chart/version needed)
+
+# ❌ Trap — `helm template` offline fails on charts with a kubeVersion constraint
+# Error: chart requires kubeVersion: >=1.23.0-0 which is incompatible with Kubernetes v1.20.0
+# (Helm v4 offline default is v1.20.0; install/upgrade ask the API server so they're unaffected)
+# ✅ Correct — add --kube-version <cluster version from `k version`>
+
+# ❌ Trap — `helm get values X > file` writes a "USER-SUPPLIED VALUES:" header line into the file
+# ✅ Correct — helm get values X -n NS -o yaml > file   (clean, valid values file)
+
+# ❌ Trap — `-A` on helm get/status/history (unknown shorthand flag: 'A')
+# ✅ Only `helm list` takes -A; get/status/history/rollback take RELEASE + -n NS
+```
+
+### Exam Tips
+- Always pass `-n <ns>` to every Helm command — releases are namespaced and `helm list` without it silently shows nothing.
+- Before any upgrade: `helm get values REL -n NS` to see what you'd lose; prefer `--reset-then-reuse-values` when the chart version changes.
+- `helm history` before `helm rollback` — pick the revision by the CHART column, not by assuming "previous = N-1".
+- "Currently deployed" questions → `helm get manifest|values`. "Generate manifests" questions → `helm template` (+ `--kube-version` if it complains).
+- `--dry-run=client` on install/upgrade/rollback costs seconds and caught a broken upgrade here before it was applied.
+
+### Quick Reference
+```
+helm repo add/update · helm search repo X --versions · helm show values C --version V
+helm install REL CHART --version V -n NS --create-namespace --set a=1,b=2 | -f vals.yaml
+helm upgrade REL CHART --version V -n NS --reset-then-reuse-values --set …
+helm history REL -n NS · helm rollback REL N -n NS
+helm get values|manifest REL -n NS [-o yaml] · helm list -A
+helm template REL CHART --version V --kube-version X.Y.Z · helm uninstall REL -n NS [--keep-history]
+```

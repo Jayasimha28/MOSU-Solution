@@ -20,7 +20,7 @@ This domain also covers `kubeadm` cluster bootstrap (init/join) and HA control p
 | task-01-kustomize | Base + environment overlays (dev/prod), configMapGenerator, secretGenerator, JSON6902 patches | 16/16 |
 | task-02-bluegreen | Blue/green deployment via `includeSelectors: true`, switchable router Service, strategic-merge patch | 8/8 |
 | task-03-rbac-live-verification | Live token-based RBAC verification (not just `can-i`) reinforcing Week 4 | 4/4 |
-| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) + speed drill | 5/5 (~45 min) · drill 1: 5/5 (~22 min) · drill 2: 3/4 (~17 min) |
+| task-04-helm | Helm lifecycle: repo, install, upgrade, rollback, `get`, `template`, uninstall (on K8s v1.37) + speed drill | 5/5 (~45 min) · drill 1: 5/5 (~22 min) · drill 2: 3/4 (~17 min) · drill 3: 4/4 coached |
 
 ---
 
@@ -732,6 +732,48 @@ Lessons from the drill:
 - **Nested keys:** `replicas:` was indented under `deployment:` → `deployment.replicas`. Find the parent with `helm show values C | grep -n -B8 "  replicas:" | grep -E "^[0-9]+-[a-zA-Z]"`.
 - **`helm upgrade` without `--version` silently jumped 43.0.1 → 43.1.0.** Always pin. A rollback wouldn't fix it (rev 1 had 1 replica) — re-upgrade with `--version 43.0.1` plus the values.
 - Re-generate output files (`releases.txt`) after any later change — graders compare against live state.
+
+### Drill 3 — Local Charts & `upgrade --install` (4/4 end state, coached — ~45 min)
+> 1. Release `billing` exists somewhere — write **only** its chart version number to `/tmp/helm3/billing-version.txt`.
+> 2. Download and **extract** `podinfo/podinfo` **6.16.0** so `/tmp/helm3/charts/podinfo/Chart.yaml` exists.
+> 3. Upgrade `billing` **using the local chart**, keeping **all** existing settings, UI message → `billing v2`.
+> 4. Create `/tmp/helm3/reports-values.yaml` (2 replicas, color `#00ff00`) and deploy release `reports` in **billing's namespace** from `podinfo/podinfo` 6.16.0 with **one command that works whether or not the release exists**.
+
+New concepts here, so this was a guided run — re-test unaided in the next drill.
+
+```bash
+# 1
+helm list -A                                        # billing  finance  podinfo-6.15.0
+echo "6.15.0" > /tmp/helm3/billing-version.txt      # number only, not "podinfo-6.15.0"
+
+# 2 — --untar is a boolean switch; --untardir takes a DIRECTORY (Helm creates podinfo/ inside it)
+helm pull podinfo/podinfo --version 6.16.0 --untar --untardir /tmp/helm3/charts
+
+# 3 — local chart = the directory (or .tgz), never Chart.yaml; --version doesn't apply to it
+helm get values billing -n finance                  # check what "all existing settings" are FIRST
+helm upgrade billing /tmp/helm3/charts/podinfo -n finance \
+  --reset-then-reuse-values --set ui.message="billing v2" --dry-run=client   # then for real
+# → podinfo-6.16.0, replicas 3, NodePort 30333 kept, message billing v2
+
+# 4
+cat > /tmp/helm3/reports-values.yaml <<'EOF'
+replicaCount: 2
+ui:
+  color: "#00ff00"
+EOF
+helm upgrade --install reports podinfo/podinfo --version 6.16.0 -n finance \
+  -f /tmp/helm3/reports-values.yaml --dry-run=server                         # then for real
+# Release "reports" does not exist. Installing it now.
+```
+
+Lessons from the drill:
+- `helm pull X --untar /path/Chart.yaml` → the path is a stray positional arg; the chart got extracted into the **current directory** (inside the git repo). Use `--untar --untardir <dir>`.
+- `helm upgrade billing .../podinfo/Chart.yaml` → `seems to be a YAML file, but expected a gzipped archive`. Pass the chart **directory**.
+- `helm upgrade --install` is the idempotent "install or upgrade" command (CI-style). Its dry-run must be `--dry-run=server` when the release doesn't exist yet (else the offline kubeVersion v1.20 error).
+- **`helm show` = charts, `helm get` = releases.** `helm show values billing` fails — `billing` is a release.
+- YAML values files: `key: value` (not `key=value` — that's `--set` syntax); each dot in a `--set` path = one nesting level (2 spaces); spaces only, no tabs; **quote values starting with `#`** — unquoted `#00ff00` is a comment → `color: null`. Fastest exam route: `helm show values C > vals.yaml` and edit, so indentation is already right. Check a file with `cat -A` (tabs show as `^I`).
+- Heredocs: `<<'EOF'` writes text verbatim; `<<EOF` expands `$VAR`, `$(cmd)`, backticks and `\` escapes. Default to the quoted form for YAML/manifests.
+- Write scratch files under `/tmp`, not the repo directory (stray `podinfo/`, `test`, `vals.yaml` all landed in `certifications/CKA/` this session).
 
 ### Quick Reference
 ```
